@@ -1,0 +1,77 @@
+@startuml
+title Sequence 5 - Register, log in and log out
+skinparam shadowing false
+autonumber
+
+actor Student as user
+participant AppController
+participant AuthService
+participant "s : Student" as s
+
+== Register ==
+user -> AppController : register(name, email, password)
+activate AppController
+AppController -> AuthService : register(name, email, password)
+activate AuthService
+alt name empty, email invalid or password < 6 characters
+  AuthService --> AppController : error(reason)
+  AppController --> user : show error
+else email already registered
+  AuthService --> AppController : error("Email is already registered")
+  AppController --> user : show error
+else ok
+  AuthService -> s ** : new Student(nextId++, name, email, password)
+  activate s
+  s -> s : salt = randomBytes(16)
+  s -> s : passwordHash = scrypt(password, salt)
+  note right of s : the plain password is not stored
+  deactivate s
+  AuthService -> AuthService : students.set(email, s)
+  AuthService --> AppController : s
+  deactivate AuthService
+  AppController --> user : "Account created, please log in"
+end
+deactivate AppController
+
+== Log in ==
+user -> AppController : login(email, password)
+activate AppController
+AppController -> AuthService : login(email, password)
+activate AuthService
+AuthService -> AuthService : s = students.get(email)
+alt email not found
+  AuthService --> AppController : error("Invalid email or password")
+  AppController --> user : show error
+else email found
+  AuthService -> s : checkPassword(password)
+  activate s
+  s --> AuthService : true / false
+  deactivate s
+  alt wrong password
+    AuthService --> AppController : error("Invalid email or password")
+    AppController --> user : show error
+  else ok
+    AuthService -> AuthService : currentStudent = s
+    AuthService --> AppController : s
+    AppController --> user : "Welcome, " + name
+  end
+end
+deactivate AuthService
+deactivate AppController
+
+== Log out ==
+user -> AppController : logout()
+activate AppController
+AppController -> AuthService : logout()
+activate AuthService
+alt not logged in
+  AuthService --> AppController : error("Not logged in")
+  AppController --> user : show error
+else ok
+  AuthService -> AuthService : currentStudent = null
+  AuthService --> AppController
+  AppController --> user : "You logged out"
+end
+deactivate AuthService
+deactivate AppController
+@enduml
