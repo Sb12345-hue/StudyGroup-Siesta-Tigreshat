@@ -69,8 +69,7 @@ export class Student extends GroupObserver {
    * @param {string} message
    */
   update(group, message) {
-    // TODO (Era): add the message to this.#notifications
-    throw new Error('Not implemented: Student.update');
+    this.#notifications.push(message);
   }
 
   /**
