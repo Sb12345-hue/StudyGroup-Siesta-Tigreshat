@@ -22,8 +22,18 @@ export class GroupManager {
     return this.#courses.get(code) ?? null;
   }
 
+  /**
+   * Strategy: returns the open groups that the given filter accepts.
+   * This method works with any GroupFilter and never needs to change
+   * when a new search option is added.
+   * @param {import('../filters/GroupFilter.js').GroupFilter} filter
+   * @returns {import('../domain/StudyGroup.js').StudyGroup[]} matching open groups
+   */
   browseGroups(filter) {
-    throw new Error('Not implemented: GroupManager.browseGroups');
+    if (!filter || typeof filter.matches !== 'function') {
+      throw new Error('A valid filter is required');
+    }
+    return this.#groups.filter((group) => !group.isClosed() && filter.matches(group));
   }
 
   getMyGroups(student) {
