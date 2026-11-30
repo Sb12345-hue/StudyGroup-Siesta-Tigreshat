@@ -1,12 +1,16 @@
 import { GroupFilter } from './GroupFilter.js';
 
 /**
- * Matches groups that are not full.
+ * Concrete strategy: matches groups that are not full.
  *
- * STUB - owner: Artesa. Method names match the class diagram.
+ * Owner: Artesa.
  */
 export class HasSpaceFilter extends GroupFilter {
+  /**
+   * @param {import('../domain/StudyGroup.js').StudyGroup} group
+   * @returns {boolean} true if the group still has a free place
+   */
   matches(group) {
-    throw new Error('Not implemented: HasSpaceFilter.matches');
+    return !group.isFull();
   }
 }
