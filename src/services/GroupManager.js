@@ -1,15 +1,25 @@
-/**
- * Coordinates courses, groups and sessions.
- *
- * STUB - owner: Dea (create, find), Artesa (browse, getMyGroups). Method names match the class diagram.
- */
+
+import { GroupFactory } from './GroupFactory.js';
+
 export class GroupManager {
+  #courses = new Map();
+  #groups = [];
+  #factory = new GroupFactory();
+
   addCourse(course) {
-    throw new Error('Not implemented: GroupManager.addCourse');
+    if (!course || !course.code) {
+      throw new Error('A valid course is required');
+    }
+
+    if (this.#courses.has(course.code)) {
+      throw new Error(`Course already exists: ${course.code}`);
+    }
+
+    this.#courses.set(course.code, course);
   }
 
   findCourse(code) {
-    throw new Error('Not implemented: GroupManager.findCourse');
+    return this.#courses.get(code) ?? null;
   }
 
   browseGroups(filter) {
@@ -21,7 +31,16 @@ export class GroupManager {
   }
 
   createGroup(organiser, course, name, maxMembers) {
-    throw new Error('Not implemented: GroupManager.createGroup');
+    const group = this.#factory.createGroup(
+      organiser,
+      course,
+      name,
+      maxMembers
+    );
+
+    this.#groups.push(group);
+
+    return group;
   }
 
   joinGroup(student, groupId) {
