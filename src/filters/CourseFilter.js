@@ -1,18 +1,30 @@
 import { GroupFilter } from './GroupFilter.js';
 
 /**
- * Matches groups for one course.
+ * Concrete strategy: matches groups for one course.
  *
- * STUB - owner: Artesa. Method names match the class diagram.
+ * Owner: Artesa.
  */
 export class CourseFilter extends GroupFilter {
-  /** @param {import('../domain/Course.js').Course} course */
+  #course;
+
+  /** @param {import('../domain/Course.js').Course} course the course to match */
   constructor(course) {
     super();
-    // TODO (Artesa): store course
+    if (!course) throw new Error('CourseFilter needs a course');
+    this.#course = course;
   }
 
+  /** @returns {import('../domain/Course.js').Course} the course this filter matches */
+  get course() {
+    return this.#course;
+  }
+
+  /**
+   * @param {import('../domain/StudyGroup.js').StudyGroup} group
+   * @returns {boolean} true if the group belongs to this filter's course
+   */
   matches(group) {
-    throw new Error('Not implemented: CourseFilter.matches');
+    return group.course?.code === this.#course.code;
   }
 }
