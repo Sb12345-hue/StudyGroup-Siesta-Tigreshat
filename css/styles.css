@@ -1,0 +1,6 @@
+/* css/styles.css · Owner: Dea
+   Colours, fonts and spacing from the mockups.
+   Inter for text, Space Grotesk for headings, blue #3B4FE0 as the one accent. */
+:root {
+  --accent: #3B4FE0;
+}
