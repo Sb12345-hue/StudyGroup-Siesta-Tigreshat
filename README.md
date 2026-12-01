@@ -1,55 +1,68 @@
-# Study Group App
+# Study Group App · Part 2 (Team Siesta/Tigreshat)
 
-SWEN383 Software Design Principles and Patterns, Project Part 2
-Team Siesta/Tigreshat: Artesa Qela, Dea Lika, Era Saqipi, Sibora Berisha
+SWEN-383 · Era Saqipi, Dea Lika, Artesa Qela, Sibora Berisha
 
-A console app that helps university students find, join and organise study groups
-for their courses. It demonstrates three design patterns: Simple Factory
-(`GroupFactory`), Observer (`GroupObserver`) and Strategy (`GroupFilter`).
+A browser app for finding and running study groups. Plain HTML, CSS and JavaScript.
+Everything is saved in the browser, so no server or database is needed.
 
-## Requirements
+## How to run it
 
-Node.js 20 or newer. There is nothing to install: no frameworks and no dependencies.
+Browsers do not load JavaScript modules from a double-clicked file. Use one of these:
 
-## Run
+- **VS Code:** install the **Live Server** extension, right-click `index.html` → **Open with Live Server**.
+- **Terminal:** in this folder run `python -m http.server`, then open http://localhost:8000
 
-```bash
-npm start     # console menu
-npm test      # all tests (built-in node --test)
-```
+Demo accounts (password for all: `demo1234`):
+`era@studygroups.test`, `dea@studygroups.test`, `artesa@studygroups.test`, `sibora@studygroups.test`
 
-## Structure
+## Rules (everyone follows these)
 
-```
-src/
-  controller/AppController.js   entry point for the UI
-  services/                     AuthService, GroupManager, GroupFactory
-  domain/                       Student, StudyGroup, Course, StudySession
-  observers/                    GroupObserver (interface), LoggingObserver
-  filters/                      GroupFilter (interface), CourseFilter, HasSpaceFilter, DayFilter
-  data/courses.js               courses loaded at startup
-  cli.js                        console menu
-test/                           one test file per class
-docs/uml/                       PlantUML class and sequence diagrams
-```
-
-## How the UML maps to JavaScript
-
-| UML | JavaScript |
-|---|---|
-| `<<interface>>` | a base class whose method throws "Not implemented"; concrete classes `extend` it |
-| `-` private member | `#` private field or method |
-| `number`, `string`, `Date`, `T[]` | the built-in JavaScript types |
-| "only GroupFactory creates groups" | `StudyGroup.js` exports a key that only `GroupFactory.js` imports |
-
-Errors are thrown as `Error` objects with a clear message. `AppController` lets them
-pass up, and the console menu prints the message.
+- **Pure JavaScript only.** Plain HTML, CSS and JavaScript. No frameworks, no libraries,
+  no npm, no Node, no build step.
+- **ES modules.** Every page loads its script with `<script type="module">`; files use `import` / `export`.
+- **Two halves.** Code in `domain/`, `services/`, `filters/` and `observers/` never touches the page
+  or the browser's storage. Only `ui/`, `AppController` and `DataStore` do.
+- **Interfaces.** JavaScript has none. `GroupObserver` and `GroupFilter` are base classes whose
+  method throws `"not implemented"`; concrete classes `extends` them.
+- **Private members** use `#` fields and methods (`#closed`, `#notifyObservers()`).
+- **Only the factory creates groups.** `StudyGroup.js` exports `FACTORY_KEY`; only
+  `GroupFactory.js` imports it. Groups loaded from storage also go through `GroupFactory.restore()`.
+- **Errors:** `throw new Error("Group is full")`. `AppController` catches it and the page shows it
+  in the orange message box.
+- **Passwords:** Web Crypto (`crypto.subtle`, PBKDF2) with a random salt per student.
+  Store the salt and hash, never the password.
+- **Look:** Inter for text, Space Grotesk for headings, blue `#3B4FE0` as the one accent.
+- **Style:** one class per file, file name = class name, a JSDoc comment on every public method.
 
 ## Who owns what
 
-| Member | Slice |
+| File | Owner |
 |---|---|
-| Sibora | Project setup, `AuthService`, `Student`, `AppController`, final class diagram, Sequence 5 |
-| Dea | Simple Factory: `GroupFactory`, `Course`, course data, `GroupManager` create/find, `cli.js` |
-| Era | Observer: `StudyGroup`, `GroupObserver`, `Student.update()`, `LoggingObserver` |
-| Artesa | Strategy: `GroupFilter`, `CourseFilter`, `HasSpaceFilter`, `DayFilter`, browse |
+| `index.html`, `js/ui/login.js` (Log in / create account) | Sibora |
+| `pages/browse.html`, `pages/my-groups.html` + their scripts | Artesa |
+| `pages/group.html`, `pages/notifications.html` + their scripts | Era |
+| `pages/create.html` + script, `css/styles.css`, `js/ui/sidebar.js` | Dea |
+| `js/controller/AppController.js` | Dea |
+| `js/services/GroupFactory.js`, `js/domain/Course.js` | Dea |
+| `js/services/GroupManager.js` | Dea (create, find) · Artesa (browse, getMyGroups) |
+| `js/services/AuthService.js`, `js/data/DataStore.js` | Sibora |
+| `js/domain/StudyGroup.js`, `js/domain/StudySession.js` | Era |
+| `js/domain/Student.js` | Era (update, notifications) · Sibora (account fields) |
+| `js/observers/GroupObserver.js`, `js/observers/LoggingObserver.js` | Era |
+| `js/filters/*.js` | Artesa |
+| `js/data/demoData.js` | Artesa |
+
+## GitHub rules
+
+- Commit from your own account, small commits with clear messages, at least once every day you work.
+- One branch per slice: `factory`, `observer`, `strategy`, `accounts-data`.
+  Merge into `main` through a pull request that one teammate approves.
+- Never squash, force-push or rewrite history.
+
+## Saved data format
+
+*(Sibora fills this in on Wed 2 Dec; Artesa writes `demoData.js` in this format.)*
+
+All data is one JSON object in `localStorage` under the key `studygroups-v1`:
+students (with salt and hash), courses, groups (with the IDs of organiser and members),
+sessions, notifications and the next group ID. Who is logged in is kept in `sessionStorage`.
